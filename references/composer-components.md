@@ -68,11 +68,13 @@ Use this section when parsing or modifying a MalodyV `info.asm`. It records curr
 
 ### Evidence labels and safety boundary
 
-- `target-observed`: directly present in the active Mutsumi ASM, Lua, or parser output.
-- `editor-observed`: obtained by changing one Composer option and observing ASM or a target skin.
-- `reference`: historical Composer/Lua documentation, not proof of the current host.
-- `inferred`: consistent with names or instances but not a runtime contract.
-- `unknown`: insufficient evidence; preserve it and do not invent a mapping.
+Use the source labels in SKILL.md. Historical table labels map as follows:
+
+- `target-observed` → `source` for inspected ASM/Lua/parser output. Use `host` only for actual runtime observations on the recorded target.
+- `editor-observed` → `editor` for a controlled Composer change. A serialized difference alone proves no runtime behavior.
+- `reference` → historical documentation. Use `official` only for published contracts and keep their version scope.
+- `inferred` and `unknown` retain their meaning. Preserve unmapped values.
+
 - For read-only analysis, do not edit Steam originals or active source/ASM/metadata/DLL files. An explicit audit-and-fix request permits the authorized source patch; deployment remains separately scoped. Do not call unknown `GameAssembly` addresses. A simulator/local mock is never exact-host proof.
 
 ### Top-level protobuf fields
@@ -214,7 +216,7 @@ When probing, change one ASM/Composer variable at a time, keep a timestamped bac
 
 ### ASM response and acceptance contract
 
-For claims about ASM semantics, include the relevant facts concisely: (1) the parsed field or condition, (2) its module scope, (3) an evidence label, (4) the exact result that is proved, and (5) the next validation step or explicit `unknown`. For a requested edit or test skin, also state the single changed variable, source and deployment paths, timestamped backup path, boundary cases, expected visible result, and rollback action.
+For claims about ASM semantics, include the relevant facts concisely: (1) the parsed field or condition, (2) its module scope, (3) an evidence label, (4) the exact result that is proved, and (5) the next validation step or explicit `unknown`. For a probe isolate the changed variable and expected boundary behavior. Include backup, deployment and rollback details only where applicable.
 
 Use these scope-specific acceptance checks:
 

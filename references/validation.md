@@ -46,7 +46,7 @@ A zero-only history cannot expose stale-history divided by reset-scale bugs. Cap
 
 For each materially changed behavior, record fixture/action, expected, observed, evidence level and result. A short paragraph suffices for a small edit; use a table when cases differ.
 
-- `pass`: observed expectation at the stated level (static, deterministic, simulator or host).
+- `pass`: observed expectation at the stated level (`static`, `deterministic`, `simulated` or `host-verified`).
 - `fail`: observed mismatch; retain the first divergent event or property.
 - `unverified/blocked`: required host, fixture, log or oracle unavailable; name what is missing.
 - `not applicable`: outside the change.
@@ -54,5 +54,11 @@ For each materially changed behavior, record fixture/action, expected, observed,
 Complete independent authorized work despite unavailable host access. Supply a host procedure with version/platform/mode, active copy, fixture, action, expected visible result and relevant log; do not manufacture acceptance. Deployment requires its own authorization and checks.
 
 ## Skill behavior comparison
+
+From the skill root run `python -B evals/test_tools.py -v` with luaparser installed. For an independent repair test copy only `evals/skin/` to a scratch directory per run. The sample intentionally contains a defect. Keep the oracle outside the candidate workspace.
+
+> Fix the report clock in main.lua's dependency. Game:Time is in ms. Count a cumulative reversal of at least 100 ms once until recovery to the previous peak. Preserve hits. Init starts a new attempt. Do not deploy.
+
+Run `lua /absolute/path/to/evals/clock_test.lua` from each trusted fixture copy before and after repair (Lua 5.3 or equivalent). The original must fail at 900 ms. Check the repaired count, peak/trough, hit identity, reset and unchanged entry. The threshold is fixture-specific. This exercises a mocked host. Use test-prompts.json for additional review and routing cases. Keep expected answers out of the candidate context.
 
 For instruction changes, compare an in-scope task and a small out-of-scope task with the same model, reasoning effort, tools, user input and raw artifacts; vary only the Skill version. Record what was executed. Static trigger review, an agent's dry-run response, and end-to-end execution are different evidence levels. Do not infer speed, quality or token improvement from file size alone.

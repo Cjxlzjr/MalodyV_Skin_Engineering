@@ -21,7 +21,9 @@ Use this ledger for post-6.2 compatibility. Official documentation establishes p
 ## Documentation discipline
 
 - Never derive a callable signature from a changelog name alone.
-- Label each fact as **official documented**, **official changelog name**, **target-observed call**, or **runtime-probed behavior**.
+- Use the SKILL.md evidence labels. For `official` distinguish published signatures from changelog names. A `source` call site is static evidence. Reserve `host-verified` for the actual tested scope.
+- For version-sensitive changes record only relevant fields: receiver/key, first listed version, signature evidence, callback, observed version/platform/mode, limitations and next check. Keep unverified fields unknown.
+- For file output consult the [observed WriteFile call](runtime-deployment.md#file-output-and-json-reports). For speed use the PlayMeta row above. For chart identity use the [FileHash decision](chart-identity.md).
 - Use `Game:IsVersionGE` where documented, plus protected capability lookup when newer APIs may be absent. A version check does not prove callback availability or argument shape.
 - Keep skin APIs (`Game`, `Module`, `Audio`), Free Mode APIs (`Chart`, `Note`, `Play`, `Network`), Composer module types, and Editor plugin APIs separate.
 - Do not treat `Editor:DoRequest`, editor `OnResponse`, `WriteFilePlugin`, or file-selection plugin APIs as skin Lua capabilities.
