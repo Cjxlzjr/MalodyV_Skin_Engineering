@@ -1,21 +1,44 @@
 # MalodyV Skin Engineering
 
-> 面向 **MalodyV 皮肤（Skin）工程** 的 Agent Skill：以可追溯的资料和目标运行时证据，辅助 AI 编码助手分析、开发、迁移、调试与审查 Lua 脚本和 Composer 配置。
+给 Codex 等编码助手使用的 MalodyV 皮肤开发技能。它可以从皮肤元数据指定的 Lua 入口追踪依赖，检查 Composer 配置，排查判定、动画和暂停恢复问题。仓库还提供五个可独立运行的只读工具。
 
-**技能名称：** `malodyv-skin-engineering`（见 [`SKILL.md`](SKILL.md) 中的 `name`）
+[安装](#安装) · [调用示例](#调用示例) · [只读工具](#只读工具) · [回归测试](#回归测试) · [参考文档](#参考文档导航) · [GPL-3.0-only](#许可)
 
-## 项目简介
+## 安装
 
-MalodyV 的皮肤工程往往同时涉及 Lua 回调、Composer 元件、`info.asm`、资源文件、谱面与判定事件，以及特定版本和模式下的宿主行为。仅凭单段 Lua 代码，容易遗漏入口、元件 ID、时间单位、状态重置和部署副本等关键依赖。
+将仓库安装到编码助手的技能目录。无需复制到 MalodyV 的皮肤目录。以下命令使用 [Codex 用户级技能目录](https://developers.openai.com/codex/skills/)，文件夹名与 [SKILL.md](SKILL.md) 中的技能名称一致。
 
-本仓库将相关工程规则整理为一套 **AI Agent Skill**：
+**Windows · PowerShell**
 
-- [`SKILL.md`](SKILL.md) 负责识别任务、选择参考文档并定义修改与验证边界；
-- [`references/`](references/) 提供 API 资料、工程约定、运行时观察、案例和验证方法；
-- [`test-prompts.json`](test-prompts.json) 提供包含期望结果的技能行为评测场景；
-- [`agents/openai.yaml`](agents/openai.yaml) 提供 Agent 界面展示与默认提示信息。
+```powershell
+$skill = Join-Path $HOME ".agents/skills/malodyv-skin-engineering"
+git clone https://github.com/Cjxlzjr/MalodyV_Skin_Engineering.git $skill
+```
 
-**这是工程知识与工作流仓库，不是可直接安装到 MalodyV 的成品皮肤，也不包含可独立运行的 Lua 程序。** 使用时仍需提供具体皮肤工程、目标版本、运行平台及实际问题。
+**macOS、Linux 或 WSL**
+
+```bash
+skill="$HOME/.agents/skills/malodyv-skin-engineering"
+git clone https://github.com/Cjxlzjr/MalodyV_Skin_Engineering.git "$skill"
+```
+
+仅供某个项目使用时，可安装到项目根目录下的 `.agents/skills/malodyv-skin-engineering/`。已有安装请在原目录执行 `git pull --ff-only`，避免重复安装。阅读技能文档无需 Python 或 Lua。
+
+## 调用示例
+
+```text
+使用 $malodyv-skin-engineering 排查 Windows 4K 皮肤启动后黑屏的问题。
+从 info.asm 和加载器确认实际入口，区分源码、备份和游戏正在加载的副本。
+只分析，列出最先失败的环节、依据和下一步验证方法。
+```
+
+```text
+使用 $malodyv-skin-engineering 修复暂停后报告漏记时间回退的问题。
+保留原始 hit 和长条判定阶段，用连续小幅回退、恢复和 Retry 做回归测试。
+只修改源码，不部署到游戏目录。
+```
+
+尽量提供目标版本、平台、模式、键位数、皮肤工程和复现步骤。涉及部署时请明确目标目录。技能会区分源码修改和部署，并说明哪些行为还需要在游戏中确认。
 
 ## 主要能力
 
@@ -29,90 +52,45 @@ MalodyV 的皮肤工程往往同时涉及 Lua 回调、Composer 元件、`info.a
 | 性能与 Native | 排查高频回调、Composer 属性写入、缓存、Lua/native 接口与固定负载下的性能问题 |
 | 验证与部署 | 设计最小化探针、回归样例、实机验收步骤、备份和回滚方案 |
 
-技能遵循一条核心原则：**先确认实际运行链路和证据，再进行最小范围的修改与验证。**
+## 只读工具
 
-## 安装与使用
-
-### 1. 在支持 Agent Skills 的编码助手中安装
-
-以支持用户级 Skill 目录的 **Codex（macOS / Linux / WSL）** 为例：
+在仓库根目录运行以下命令，使用 Python 3.11 或更高版本。Lua 静态检查、入口追踪和 Python 测试依赖 `luaparser`，其余三个工具只需标准库。建议在虚拟环境中安装依赖。
 
 ```bash
-mkdir -p "$HOME/.agents/skills"
-git clone https://github.com/Cjxlzjr/malodyv-lua.git \
-  "$HOME/.agents/skills/malodyv-skin-engineering"
+python -m pip install luaparser==4.0.1
+python -B scripts/check_lua.py evals/skin/main.lua
+python -B scripts/inspect_skin.py evals/skin main.lua
 ```
 
-目录结构应满足：
+最后一条命令会从示例入口找到 `report/clock.lua`。检查真实皮肤时，把 `evals/skin` 换成皮肤根目录，把 `main.lua` 换成已确认的相对入口路径。
 
-```text
-~/.agents/skills/malodyv-skin-engineering/
-├── SKILL.md
-├── agents/
-│   └── openai.yaml
-├── references/
-├── test-prompts.json
-└── README.md
-```
+| 工具与参数 | 如何解读结果 |
+| --- | --- |
+| [check_lua.py](scripts/check_lua.py) `FILE ...` | 检查 UTF-8、BOM、语法和同名函数声明。解析成功仍需确认游戏支持相应语法。 |
+| [inspect_skin.py](scripts/inspect_skin.py) `ROOT ENTRY.lua` | 列出字面量 `require` 的候选文件。遇到动态名称、自定义加载器或多个候选时需进一步核对。 |
+| [inspect_asm.py](scripts/inspect_asm.py) `info.asm` | 读取原始 protobuf 字段、模块类型和重复的 Desc。重复描述不能单独证明运行时 ID 冲突。 |
+| [compare_events.py](scripts/compare_events.py) `expected.json actual.json` | 按顺序比较两个 JSON 对象数组，返回首个差异的零基索引。先统一时间单位，保留重复事件、Note 身份和阶段。 |
+| [verify_deployment.py](scripts/verify_deployment.py) `SOURCE DEST FILE ...` | 对比两个目录下指定相对路径的 SHA-256。两侧都缺失也会报错。此工具不会复制文件。 |
 
-如希望仅在特定项目中使用，可将完整技能目录放入该项目的 `.agents/skills/malodyv-skin-engineering/`。不同 Agent 客户端的发现路径和启用方式可能不同，请以其自身的 Skill 文档为准。
+工具输出 JSON。退出码非零时检查差异、输入和依赖。退出码为零时仍应查看诊断字段。详见[工具说明](references/tools.md)。
 
-更新用户级安装：
+## 回归测试
+
+**Python 工具测试** · 在仓库根目录运行 8 项测试，覆盖动态依赖、循环引用、损坏的 ASM、事件顺序和部署文件缺失等情况。
 
 ```bash
-git -C "$HOME/.agents/skills/malodyv-skin-engineering" pull --ff-only
+python -B evals/test_tools.py -v
 ```
 
-无需安装独立的 Python/Lua 依赖来**阅读或加载本技能文档**；实际皮肤脚本的解析、测试和运行依赖目标项目及其宿主环境。
+**Lua 修复练习** · [示例皮肤](evals/skin/) 故意保留了累计回退漏计缺陷。请复制示例目录，在副本中使用 Lua 5.3 运行以下测试，将路径替换为本机的绝对路径。
 
-### 2. 在任务中调用
-
-安装并让客户端发现该 Skill 后，可明确指定技能名称，例如：
-
-```text
-使用 $malodyv-skin-engineering 审查这个 MalodyV 皮肤。
-请先追踪 info.asm 指定的入口、实际加载的 Lua 模块及 Composer 元件，
-列出已确认的问题与待验证事项；这次仅分析，不修改或部署文件。
+```bash
+lua "/path/to/malodyv-skin-engineering/evals/clock_test.lua"
 ```
 
-其他典型请求：
+原始样例应在 `time=900 expected=1 observed=0` 处失败。修复后再次运行，应看到 `clock checks passed`。样例使用 100 ms 阈值和模拟时钟，具体皮肤的阈值与回调行为仍需单独确认。
 
-```text
-使用 $malodyv-skin-engineering 分析 Free Mode 中 OnNoteMove 的轨迹计算，
-检查百分比索引、时间单位与 Retry 后的状态重置，并给出最小修复方案。
-```
-
-```text
-使用 $malodyv-skin-engineering 排查高密度谱面中的掉帧问题。
-保留判定和输入反馈行为；先建立可重复的测量基线，再提出优化。
-```
-
-```text
-使用 $malodyv-skin-engineering 将旧 UIS 皮肤迁移到 MalodyV Composer。
-优先保持视觉布局与动画效果，并区分已验证映射和待实机确认的行为。
-```
-
-### 3. 提供任务上下文
-
-为获得准确结果，尽量提供：
-
-- **目标环境：** MalodyV 版本、Windows/其他平台、Basic/Free 等模式及键位数；
-- **工程文件：** `info.asm`、实际生效的 Lua 入口、被引用的模块与相关资源；
-- **问题描述：** 预期表现、实际表现、触发步骤、日志或截图；
-- **操作范围：** 仅审查、允许改源码、允许测试，或明确要求部署到哪一份皮肤。
-
-对于涉及运行时的结论，技能会尽可能区分官方文档、目标工程代码、实机探针、推断及未解决的问题。
-
-## 工作流程
-
-1. **识别任务与范围：** 确认当前工作是解释、审查、修改、迁移、性能排查还是部署。
-2. **定位实际皮肤链路：** 从元数据指定入口，追踪 Lua 模块、Composer 元件、资源及 Native 依赖；区分源码、生成文件、备份和已部署副本。
-3. **按需读取参考资料：** 只读取与问题相关的 `references/` 文档，而不是将整套资料视作当前宿主的事实。
-4. **确认关键契约：** 核对版本、模式、回调时机、索引起点、时间单位、事件身份、属性所有权与重置规则。
-5. **执行授权范围内的最小改动：** 保留现有接口、序列化结构、资源映射与其他协作者的修改。
-6. **分层验证并交付：** 区分静态检查、确定性样例、模拟环境和真实 MalodyV 宿主验收；报告改动、已验证结果及剩余问题。
-
-**源码修改与部署是两种独立操作。** 未得到明确部署要求时，不应自动覆盖正在使用的皮肤；审查任务应保持只读。
+**技能行为评测** · [test-prompts.json](test-prompts.json) 提供 16 组场景。只将 `prompt` 交给待测助手，再用 `expected` 核对结果。更多验证方法见[验证指南](references/validation.md)。
 
 ## 参考文档导航
 
@@ -130,28 +108,6 @@ git -C "$HOME/.agents/skills/malodyv-skin-engineering" pull --ff-only
 | 特定工程约定 | [`project-conventions.md`](references/project-conventions.md)（仅适用于文档所述的历史 Analyzer / MinaCalc 工程） |
 
 其中 `official-basic.md` 与 `official-free-mode.md` 保存的是**历史官方文档摘录**；`version-ledger.md` 汇总已记录的版本变化及特定宿主探针。使用这些资料时，应以任务涉及的目标版本和实机证据确认兼容性。
-
-## 测试与质量检查
-
-仓库中的 [`test-prompts.json`](test-prompts.json) 包含 **16 组提示及预期结果**，用于检查 Skill 在不同任务场景下的规则选择和回答质量，覆盖：
-
-- Composer/ASM 语义及未知字段处理；
-- Free Mode、Note 绘制与自定义判定；
-- 错误入口、部署副本、宿主不可用等失败场景；
-- 性能优化、Lua/native 兼容性、缓存与时钟回退；
-- 只读任务与允许修改任务的权限边界；
-- 与 MalodyV 无关的 Lua 任务及简单文档修改的非触发场景。
-
-这些是**技能行为评测样例**，不是自动化 Lua 单元测试，也不是实机兼容性证明。可以逐条向支持 Skill 的 Agent 输入 `prompt`，按 `expected` 检查输出，再记录回归差异。
-
-针对实际皮肤修改，请参考 [`validation.md`](references/validation.md) 选择验证层级：
-
-| 验证层级 | 主要检查内容 |
-| --- | --- |
-| 静态检查 | 文件编码、Lua 语法、回调、模块依赖、文档链接和配置结构 |
-| 确定性样例 | 时间边界、状态重置、判定事件、缓存键和算法前后结果 |
-| 模拟 / Mock | 在受控输入下检查纯逻辑和调用次序 |
-| 目标宿主验收 | 在指定 MalodyV 版本、模式和平台上检查实际加载、显示、游玩、重试及日志 |
 
 ## 使用边界
 
@@ -175,4 +131,8 @@ git -C "$HOME/.agents/skills/malodyv-skin-engineering" pull --ff-only
 
 ## 许可
 
-当前仓库未包含 `LICENSE` 文件。如计划明确允许第三方复制、修改或再分发，建议由仓库维护者选择并添加合适的开源许可证。
+Copyright (C) 2026 Cjxlzjr
+
+本仓库的原创代码、技能指令和文档采用 **GNU 通用公共许可证第 3 版（仅限第 3 版，`GPL-3.0-only`）**。你可以依照该许可证使用、修改和再分发这些内容。本项目不提供任何担保。完整条款见 [LICENSE](LICENSE)。
+
+本许可不涵盖第三方材料，包括 [MalodyV 基础脚本文档摘录](references/official-basic.md) 和 [Free Mode 文档摘录](references/official-free-mode.md) 中的原文及示例。相关权利归各自权利人所有，使用和再分发时请核对原始授权。
