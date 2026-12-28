@@ -49,6 +49,32 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trace(self.root,ROOT/'evals/skin/main.lua')
 
+    def test_editor_trace(self):
+        editor = self.root / 'editor'
+        editor.mkdir()
+        (editor / 'main.elua').write_text('require("util"); require("../bad")')
+        (editor / 'util.elua').write_text('Game:WriteFile("x","y")')
+        (self.root / 'util.lua').write_text('return {}')
+        rows = trace(self.root, 'editor/main.elua')
+        self.assertEqual(set(rows), {'editor/main.elua', 'editor/util.elua'})
+        self.assertEqual(rows['editor/main.elua']['candidates']['../bad'], [])
+        self.assertEqual(rows['editor/util.elua']['scope_warnings'], ['Game.WriteFile'])
+
+    def test_scope_hints(self):
+        self.file.write_text('-- Play:SetHP(0)\nfunction OnEditorSeek(t) end\nPlay:IsAuto()')
+        self.assertEqual(check(self.file)['scope_warnings'], [])
+        self.assertEqual(check(self.file, 'basic')['scope_warnings'], ['OnEditorSeek','Play.IsAuto'])
+        self.assertEqual(check(self.file, 'free')['scope_warnings'], ['OnEditorSeek'])
+        self.assertEqual(check(self.file, 'editor')['scope_warnings'], ['Play.IsAuto'])
+
+    def test_editor_example(self):
+        p = self.root / 'sample.elua'
+        p.write_text('function OnEditorNote(n,v) v:SetColor("main",1,2,3) end')
+        row = check(p)
+        self.assertEqual(row['syntax'], 'parsed')
+        self.assertEqual(row['mode'], 'editor')
+        self.assertEqual(row['scope_warnings'], [])
+
     def test_wire(self):
         # SkinFile.module{type:7, meta{desc:"x"}, scenes:{}, triggers:{}}
         sample = bytes.fromhex('1a 0b 10 07 1a 03 1a 01 78 22 00 2a 00')

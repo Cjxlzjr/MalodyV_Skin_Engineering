@@ -2,6 +2,8 @@
 
 Run with Python 3.11+ from the skill directory, or resolve scripts relative to it and pass absolute project paths. Use only checks that address the task. No Lua is executed by these tools. Inspect JSON even on exit 0. Nonzero means review findings or a tool/input failure. If a dependency is absent use project equivalents or report the uncovered check.
 
+For both Lua commands, use `--mode basic`, `--mode free` or `--mode editor` to request advisory `scope_warnings` for named callbacks and direct object access. Default auto infers editor only for .elua. Ordinary .lua stays unclassified. Warnings do not change exit status. Check aliases, shadowing and dynamic dispatch manually. For [editor visuals](editor-visual-skin.md) pass the **skin root** and `editor/main.elua`. The tracer tests only simple names at `editor/NAME.elua` based on the community hypothesis. A missing candidate is inconclusive. Use explicit editor mode for a confirmed legacy Lua entry.
+
 | Command after `python -B` | Scope and limitations |
 |---|---|
 | `scripts/check_lua.py FILE [FILE ...]` | UTF-8/BOM, parser acceptance, repeated simple function declarations and top-level return presence. Requires Python luaparser (tested 4.0.1). Check the target dialect and return value manually. A callback entry often needs no return. |

@@ -94,5 +94,41 @@
     "scenario": "证据：Text API 范围",
     "prompt": "4K Key 的 api_hit 一直显示 {hit}。这是否证明所有模式都不支持，或应该作为 0 写进原始报告？",
     "expected": "保留 literal 并记录 unavailable；不能外推非 Key 或跨版本支持，不能替换为零。区分 Init 尚未解析和 final_unresolved。"
+  },
+  {
+    "id": 17,
+    "scenario": "编辑器视觉皮肤",
+    "prompt": "editor/main.elua 如何按拍分母给 Key 长条着色？能用 Play 修改判定吗？",
+    "expected": "标注社区来源，区分插件、游玩与视觉环境，仅覆写可见部件，验证拖轴和复用，不改谱面。"
+  },
+  {
+    "id": 18,
+    "scenario": "复用数组",
+    "prompt": "将 Free Mode 的搜索切换为 FindNoteByTimeV2，怎样避免读到上次查询的音符？",
+    "expected": "先验证支持与原接口一致性，区分 nil、满载和短数组，用 Length 上界和 nil 哨兵，逐事件比较。"
+  },
+  {
+    "id": 19,
+    "scenario": "来源冲突",
+    "prompt": "Free 的根节点原点在屏幕中心还是左下？",
+    "expected": "分别标明官方中心与社区左下，在无变换、分组与非分组下验证，不直接全局平移。"
+  },
+  {
+    "id": 20,
+    "scenario": "网络回调",
+    "prompt": "Network.OnResponse 为 nil，能证明无法收包吗？不要联网。",
+    "expected": "官方 Free 全局 OnResponse(tag, content)，区分插件与 Composer。模拟成功、错误和过期回包，不发请求，不保证重试。"
+  },
+  {
+    "id": 21,
+    "scenario": "版本与结算",
+    "prompt": "想在 Free 游玩结束时加一个空 OnFinish 观察日志，对结算有什么影响？",
+    "expected": "指出官方文档中自动跳转改变，检查主动结算和重复触发，不外推常规模式。"
+  },
+  {
+    "id": 22,
+    "scenario": "元数据与索引",
+    "prompt": "能直接以 PlayMeta judge 作为 GetJudge，或统一对 HitX 减一吗？",
+    "expected": "区分官方键名、社区值域、判定枚举与实测。官方 note.x 从 1 开始，社区示例从 0 开始，核对首末轨，区分按键、轨道、场外和集合索引。"
   }
 ]

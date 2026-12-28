@@ -1,6 +1,6 @@
 ---
 name: malodyv-skin-engineering
-description: Create, modify, debug, review or explain MalodyV skins (皮肤), Composer info.asm, skin Lua callbacks, judgement, timing and native integration. Use for API documentation that needs MalodyV semantics. Skip unrelated Lua and mechanical text edits.
+description: Create, modify, debug, review or explain MalodyV skins (皮肤), Composer info.asm, skin Lua callbacks, editor visual skins (.elua / 编辑器视觉皮肤), xLua, judgement, timing and native integration. Use for API documentation that needs MalodyV semantics. Skip unrelated Lua and mechanical text edits.
 ---
 
 # MalodyV Skin Engineering
@@ -17,6 +17,9 @@ Read the relevant section on demand. Use the [version ledger](references/version
 
 | Task | Reference and purpose |
 |---|---|
+| Editor visuals, OnEditorNote or OnEditorSeek | [Editor visuals](references/editor-visual-skin.md). Separate from Editor Lua plugins and gameplay. |
+| Community API claims, Composer labels, L1/L2 differences | [Wiki supplement](references/community-api-supplement.md) and [official cross-check](references/version-ledger.md#official-document-check) |
+| xLua bindings, FindNoteByTimeV2, pooled objects or lane bases | [Runtime checks](references/xlua-runtime-contracts.md) |
 | Basic callbacks or Module/Game API | [Historical basic API](references/official-basic.md); [version ledger](references/version-ledger.md) for version-sensitive capabilities |
 | Free Mode notes, custom judgement or callbacks | [Free runtime supplement](references/free-mode-runtime.md), then the needed table in [historical Free API](references/official-free-mode.md) |
 | Composer layout, serialized fields, conditions, triggers | [Composer components](references/composer-components.md), [wire fields](references/composer-components.md#top-level-protobuf-fields), [Scenes](references/composer-components.md#applicability-conditions-scenes), [Triggers](references/composer-components.md#triggers-priority-and-unresolved-enums), [animation](references/composer-components.md#animationlua-ownership-and-retry); keep ordinary UI lookup, Note templates, Scenes and Triggers distinct |
@@ -46,6 +49,6 @@ Read the relevant section on demand. Use the [version ledger](references/version
 
 Select [checks by change](references/validation.md#scope-selection). Use [read-only tools](references/tools.md) when useful for Lua parsing, require tracing, ASM fields, ordered event comparison or deployment hashes. Treat evals/ as isolated test data, never as a skin template.
 
-For consequential claims distinguish source (`official`, `source`, `editor`, `host`, `inferred`, `unknown`) from verification (`static`, `deterministic`, `simulated`, `host-verified`, `unverified`). Scope runtime evidence to version, platform, mode and callback. Historical host observations do not verify a new target.
+For consequential claims distinguish source (`official`, `community`, `source`, `editor`, `host`, `inferred`, `unknown`) from verification (`static`, `deterministic`, `simulated`, `host-verified`, `unverified`). Scope runtime evidence to version, platform, mode and callback. Keep community claims separate from official signatures. Where they disagree, report both scopes and test the disputed behavior before relying on it. Historical host observations do not verify a new target.
 
 Report the result, changed files, actual checks and material gaps concisely. If host verification remains, give the fixture, action, expected visible result and logs on the intended target. Mock results cannot establish host FPS or acceptance. Include hashes and rollback scope for deployment.

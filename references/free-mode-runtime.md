@@ -6,6 +6,8 @@ Use with `official-free-mode.md`; it supplements rather than overrides documente
 
 Evidence tags: **DOC** bundled official documentation; **LOG** official changelog name only; **PROBE** Windows MalodyV `6.7.12` runtime observation; **TARGET** callable usage recovered from a working Free Mode script. Do not generalize **PROBE/TARGET** across versions, platforms, modes, or callbacks without retesting.
 
+See the [pinned Free API](version-ledger.md#official-document-check) for finish/network signatures and [Wiki supplement](community-api-supplement.md#l2-free-mode) for the disputed Note origin and pooling behavior. [V2 traversal](xlua-runtime-contracts.md#pooled-note-search) requires target confirmation.
+
 ## Runtime objects and callback scope
 
 - **PROBE** `Chart`, `Note`, `Play`, and `Network` are userdata; `Play` identifies as a Free Mode judge controller. Global `Score` is `nil`; use documented `Play` setters for result state.
@@ -87,7 +89,7 @@ The following are **DOC** and were visible in the **PROBE** unless noted:
 - **LOG/PROBE** `Game:PlayMeta` exists. On `6.7.12`, `PlayMeta("judge")` returned number `4`, `PlayMeta("mod")` returned number `0` with no Mod, and an unknown key also returned `0`; non-`nil` does not prove key validity.
 - **TARGET** `PlayMeta("speed")` is used as a flow-speed input. That source-only observation did not establish type, units, or Mod values. The multiplier guidance above applies only when the consuming target has separately validated those properties; no universal guarantee follows.
 - **LOG/PROBE** `Game:FileHash` is callable, but two unverified names returned `""`; that probe alone does not establish path scope or missing-file behavior. The later existing-file Basic/Key result is recorded in [chart identity](chart-identity.md); do not merge these different scopes.
-- **LOG/PROBE** `Network:DoRequest` is a Free Mode function. `Network.OnResponse` is `nil`; treat `OnResponse(...)` as a global callback name pending confirmation of parameters and trigger behavior.
+- **LOG/PROBE** `Network:DoRequest` is a Free Mode function. `Network.OnResponse` is `nil`; the official global `OnResponse(tag, content)` signature is documented separately. This probe did not test delivery.
 
 ## Minimal original example
 

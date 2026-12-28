@@ -4,6 +4,8 @@ Read [layout](#placement-contract) for placement work; [wire fields](#asm-wire-m
 
 Use this reference for module creation, Composer configuration, placement, layering, media modules, masks, and script variables. Treat screenshots and target skins as observations; use `official-basic.md` for Lua API contracts.
 
+For [community Composer labels](community-api-supplement.md#composer-names) confirm panel names before mapping wire values.
+
 ## Skin-level settings
 
 - Select the entry script explicitly; never infer it from nearby `.lua` files.

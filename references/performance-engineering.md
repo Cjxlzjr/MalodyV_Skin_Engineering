@@ -1,5 +1,7 @@
 # Performance Engineering
 
+For pooled V2 queries see [bounded traversal](xlua-runtime-contracts.md#pooled-note-search). Compare against the original per-event oracle before claiming gains.
+
 Use for a measured hot path or a requested performance investigation. Local profiling and deterministic work can proceed without the game host; claims about FPS or host improvement require comparable host measurements. Examples below are scoped fixtures, not mandatory rates for every skin.
 
 Use this reference for high-density frame drops, excessive `Update()` work,

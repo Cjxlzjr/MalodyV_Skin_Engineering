@@ -2,7 +2,7 @@
 
 给 Codex 等编码助手使用的 MalodyV 皮肤开发技能。它可以从皮肤元数据指定的 Lua 入口追踪依赖，检查 Composer 配置，排查判定、动画和暂停恢复问题。仓库还提供五个可独立运行的只读工具。
 
-[安装](#安装) · [调用示例](#调用示例) · [只读工具](#只读工具) · [回归测试](#回归测试) · [参考文档](#参考文档导航) · [GPL-3.0-only](#许可)
+[安装](#安装) · [调用示例](#调用示例) · [资料来源](#资料来源与适用范围) · [只读工具](#只读工具) · [回归测试](#回归测试) · [参考文档](#参考文档导航) · [GPL-3.0-only](#许可)
 
 ## 安装
 
@@ -52,6 +52,19 @@ git clone https://github.com/Cjxlzjr/MalodyV_Skin_Engineering.git "$skill"
 | 性能与 Native | 排查高频回调、Composer 属性写入、缓存、Lua/native 接口与固定负载下的性能问题 |
 | 验证与部署 | 设计最小化探针、回归样例、实机验收步骤、备份和回滚方案 |
 
+## 资料来源与适用范围
+
+| 来源 | 使用方法 |
+| --- | --- |
+| [Mugzone 官方文档](https://github.com/Mugzone/Documents/tree/63cf43dbd25ce8ea05e2e9df8a7b0128a70f51e0/Creator/Skin) | [版本核对记录](references/version-ledger.md#official-document-check)列出官方文档明确给出的接口，包括回放信息、Free Mode 网络请求和结算回调。 |
+| [玩家社区 Wiki v3](https://malody.top/wiki?page=skin-lua-mav) | 2026 年 12 月 28 日核对。[社区补充](references/community-api-supplement.md)按常规游玩、自由模式和 Composer 整理候选行为。 |
+| 目标工程和实机记录 | 记录版本、平台、模式和回调。源码能说明调用方式，实际效果需要在相应宿主中观察。 |
+
+例如，官方 Free 文档将 Note 根节点的坐标原点放在屏幕中心，社区手册写的是左下角。移植皮肤前应在关闭额外变换的情况下放置标记，确认目标版本的实际坐标。两份资料对 `note.x` 从 1 还是 0 开始也有分歧，建议用首轨和末轨的已知音符核对输入与判定事件。
+
+- [编辑器视觉皮肤](references/editor-visual-skin.md)整理了 `.elua` 入口、拖轴回调、按拍分母着色和长条部件。此环境与谱面编辑器插件分开处理。
+- [xLua 运行时检查](references/xlua-runtime-contracts.md)说明如何核对轨道索引、集合长度和复用对象。`FindNoteByTimeV2` 的返回行为来自社区，采用前需验证当前宿主。
+
 ## 只读工具
 
 在仓库根目录运行以下命令，使用 Python 3.11 或更高版本。Lua 静态检查、入口追踪和 Python 测试依赖 `luaparser`，其余三个工具只需标准库。建议在虚拟环境中安装依赖。
@@ -72,11 +85,13 @@ python -B scripts/inspect_skin.py evals/skin main.lua
 | [compare_events.py](scripts/compare_events.py) `expected.json actual.json` | 按顺序比较两个 JSON 对象数组，返回首个差异的零基索引。先统一时间单位，保留重复事件、Note 身份和阶段。 |
 | [verify_deployment.py](scripts/verify_deployment.py) `SOURCE DEST FILE ...` | 对比两个目录下指定相对路径的 SHA-256。两侧都缺失也会报错。此工具不会复制文件。 |
 
+两个 Lua 工具均接受 `--mode basic`、`--mode free` 或 `--mode editor`。默认只对 `.elua` 推断编辑器环境。以皮肤包根目录为起点，可执行 `python -B scripts/inspect_skin.py ./skin editor/main.elua`。输出中的 `scope_warnings` 提醒你核对跨环境调用，不影响退出码，也无法识别所有别名和动态调用。
+
 工具输出 JSON。退出码非零时检查差异、输入和依赖。退出码为零时仍应查看诊断字段。详见[工具说明](references/tools.md)。
 
 ## 回归测试
 
-**Python 工具测试** · 在仓库根目录运行 8 项测试，覆盖动态依赖、循环引用、损坏的 ASM、事件顺序和部署文件缺失等情况。
+**Python 工具测试** · 在仓库根目录运行 11 项测试，覆盖动态依赖、循环引用、损坏的 ASM、事件顺序和部署文件缺失等情况。
 
 ```bash
 python -B evals/test_tools.py -v
@@ -90,7 +105,9 @@ lua "/path/to/malodyv-skin-engineering/evals/clock_test.lua"
 
 原始样例应在 `time=900 expected=1 observed=0` 处失败。修复后再次运行，应看到 `clock checks passed`。样例使用 100 ms 阈值和模拟时钟，具体皮肤的阈值与回调行为仍需单独确认。
 
-**技能行为评测** · [test-prompts.json](test-prompts.json) 提供 16 组场景。只将 `prompt` 交给待测助手，再用 `expected` 核对结果。更多验证方法见[验证指南](references/validation.md)。
+**社区示例测试** · 从仓库根目录执行 `lua evals/wiki_examples.lua`，用 Lua 5.3 模拟编辑器着色及 V2 空结果、满载和复用数组。这只检查示例代码，不代表游戏已支持这些接口。
+
+**技能行为评测** · [test-prompts.json](test-prompts.json) 提供 22 组场景。只将 `prompt` 交给待测助手，再用 `expected` 核对结果。更多验证方法见[验证指南](references/validation.md)。
 
 ## 参考文档导航
 

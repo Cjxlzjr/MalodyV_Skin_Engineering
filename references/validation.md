@@ -17,6 +17,8 @@ Select checks by changed behavior. These are routes, not a full-suite requiremen
 
 For changed Lua, inspect unsupported syntax/libraries, missing module returns and accidental duplicate definitions/globals on the affected path. Do not require loading the full skin once per changed file. A harness with host mocks proves only simulated behavior.
 
+For [.elua](editor-visual-skin.md#acceptance), verify visible parts after seek and re-entry with unchanged chart data. For [V2](xlua-runtime-contracts.md#pooled-note-search), compare nil, empty, full and reused buffers. Lua 5.3 can run `evals/wiki_examples.lua` from the skill root against the documentation snippets. These mocks verify local behavior only.
+
 ## Focused fixtures
 
 Choose cases that can expose a failure in the changed contract:
