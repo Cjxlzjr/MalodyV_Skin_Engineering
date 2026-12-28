@@ -1,12 +1,12 @@
 # xLua runtime checks
 
-[Community Wiki v3, sections II–V](https://malody.top/wiki?page=skin-lua-mav), 2026-12-28. **community / unverified** unless attributed to the [official snapshot](version-ledger.md#official-document-check). Confirm target bindings before adopting any conversion.
+[Community Wiki v3, sections II–V](https://malody.top/wiki?page=skin-lua-mav), 2026-12-28. **Implementation baseline · community** unless attributed to the [official snapshot](version-ledger.md#official-document-check). Preserve target-specific bindings where already established.
 
 ## Values and callbacks
 
 - Call bound methods with `:` and access fields with `.`. Keep booleans distinct from numbers (especially SetFullCombo). Test integer Alpha 0..100 including fractional input, RGB 0..255 and filled Value 0..100. Check reported 1080 logical height, aspect-dependent width and positive clockwise degrees with a visible asymmetric marker.
 - Separate Lua tables from host collections. Official Free shows zero-based list indexing and Length. Test `percent`, `segments` and search results independently. The Wiki gives `bytes.Count` for ReadBytes versus `array.Length` for fixed arrays. Do not assume # or ipairs works on host objects.
-- Read hit/input objects only during the matching callback. Copy scalar facts before another event. On a known first/last-lane chord compare note.x, hit and input HitX and HitY. Official Free describes note.x starting at 1. The Wiki example assumes note.x starts at 0 and HitX at 1. Never add one based solely on the example. Record chart, search and callback values side by side before mapping lanes. Collection index and lane number are independent. Official Basic allows input X = −1 outside the field. The Wiki reports raw OnKey coordinates 0, Source as key code, versus keyboard lane −1 or touch finger ID. Verify Down/Move/Up and raw key identity separately.
+- Read hit/input objects only during the matching callback. Copy scalar facts before another event. On a known first/last-lane chord compare note.x, hit and input HitX and HitY. Default to zero-based note.x and one-based mapped HitX. Convert once at the lane comparison boundary. For 4K check 0 → 1 and 3 → 4. Official Free describes note.x starting at 1. Avoid double conversion on already normalized data. Collection index and lane number are independent. Official Basic allows input X = −1 outside the field. The Wiki reports raw OnKey coordinates 0, Source as key code, versus keyboard lane −1 or touch finger ID. Verify Down/Move/Up and raw key identity separately.
 - Official Basic uses positive early and negative late offset. Test the tail separately with tail judgement enabled. Record JudgeResult, Time, NoteTime, NoteWidth, NoteType, NoteInfo (arrow, Taiko hit/remain) and Free NoteInfoEx when available. The Wiki adds hit/input Time() in ms and zero as None for input type and arrow. Confirm availability before using these as timestamps or defaults. Keep extra judgement types separate from the four summary counts. Compare [historical enums](official-basic.md) against actual events.
 - Measure Update cadence with game and system clocks. The Wiki describes up to 1000 Hz or every second frame depending on device. Use clock interpolation and [rollback handling](gameplay-clock-anomalies.md) instead of frame increments. Test uncaught Init failures only in an isolated copy. Missing callbacks can indicate script deactivation.
 
@@ -25,7 +25,7 @@ local function visitMatches(notes, visit)
 end
 ```
 
-Use only after confirming V2 and its result shape. The upper bound protects full buffers. The nil check protects short results with stale entries after the sentinel. Compare nil, zero length, full, short-after-full, chords and completed notes against an ordered oracle. A failed or unavailable search must not silently become an empty hit window.
+Use this traversal for the Wiki V2 shape. Gate V2 on availability when supporting multiple builds. The upper bound protects full buffers. The nil check protects short results with stale entries after the sentinel. Compare nil, zero length, full, short-after-full, chords and completed notes against an ordered oracle. A failed or unavailable search must not silently become an empty hit window.
 
 ## UI and audio
 

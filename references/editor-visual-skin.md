@@ -1,16 +1,16 @@
 # Editor visual skins (.elua)
 
-**community / unverified** throughout: [Wiki v3, section IV](https://malody.top/wiki?page=skin-lua-mav), 2026-12-28. The [pinned official skin pages](version-ledger.md#official-document-check) do not document this interface. Treat this as a probe plan. Keep visual overrides separate from gameplay scripts and chart-editing plugins.
+**Default implementation guide · community**: [Wiki v3, section IV](https://malody.top/wiki?page=skin-lua-mav), 2026-12-28. The [pinned official skin pages](version-ledger.md#official-document-check) do not document this interface. Use these defaults for editor visuals and check the target with the acceptance steps below. Keep visual overrides separate from gameplay scripts and chart-editing plugins.
 
 ## Entry and isolation
 
 - Confirm the editor skin entry in the target. The Wiki describes `editor/main.elua`, possible legacy root Lua, an independent environment and a separate require cache. For `require("util")` check `editor/util.elua` first. Avoid slash, backslash, colon and parent traversal in names. Test isolation with distinct constants in like-named gameplay and editor modules.
-- Candidate globals: Game, Module, Chart, Audio. Do not rely on Play, Note, Network or plugin Editor commands. The Wiki reports that Game:WriteFile, Game:WriteFileChart and Game:SetFieldMeta do nothing and file reads/hash lookup stay inside the skin. Keep the visual script read-only regardless of host enforcement.
+- Default globals: Game, Module, Chart, Audio. Do not rely on Play, Note, Network or plugin Editor commands. The Wiki reports that Game:WriteFile, Game:WriteFileChart and Game:SetFieldMeta do nothing and file reads/hash lookup stay inside the skin. Keep the visual script read-only regardless of host enforcement.
 - Check Init, Update, OnRetry and OnVarChange independently. The reported `OnEditorSeek(time)` runs on scroll/jump with Update as fallback if absent. Verify time units, both directions and the absent-callback path. Rebase derived visual state without modifying chart notes.
 
 ## Per-note overrides
 
-The Wiki limits `OnEditorNote(note, visual)` to visible notes. Read fields immediately and reapply a complete style on re-entry. Never mutate note data or keep the visual handle across callbacks. Candidate methods: `visual:SetSprite(part, file)` relative to the editor image directory and `visual:SetColor(part, r, g, b)` with RGB 0..255. Check main, head, body, tail, node, arrow and background individually.
+The Wiki limits `OnEditorNote(note, visual)` to visible notes. Read fields immediately and reapply a complete style on re-entry. Never mutate note data or keep the visual handle across callbacks. Default methods: `visual:SetSprite(part, file)` relative to the editor image directory and `visual:SetColor(part, r, g, b)` with RGB 0..255. Check main, head, body, tail, node, arrow and background individually.
 
 Example for a **confirmed Key** fixture with numeric times and beatDenom. Palette choices are local to the example.
 

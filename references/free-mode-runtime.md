@@ -2,11 +2,11 @@
 
 Read for Free Mode callback ownership and runtime differences. DOC is historical documentation; TARGET is source usage; LOG/PROBE is a scoped observation. Neither the case study nor a call seen in source proves availability on another host.
 
-Use with `official-free-mode.md`; it supplements rather than overrides documented contracts.
+Start with [Wiki Free Mode defaults](community-api-supplement.md#l2-free-mode). Use the historical Free tables for gaps. Exact-target observations remain scoped to their build and callback.
 
 Evidence tags: **DOC** bundled official documentation; **LOG** official changelog name only; **PROBE** Windows MalodyV `6.7.12` runtime observation; **TARGET** callable usage recovered from a working Free Mode script. Do not generalize **PROBE/TARGET** across versions, platforms, modes, or callbacks without retesting.
 
-See the [pinned Free API](version-ledger.md#official-document-check) for finish/network signatures and [Wiki supplement](community-api-supplement.md#l2-free-mode) for the disputed Note origin and pooling behavior. [V2 traversal](xlua-runtime-contracts.md#pooled-note-search) requires target confirmation.
+See the [pinned Free API](version-ledger.md#official-document-check) for finish/network signatures and [Wiki baseline](community-api-supplement.md#l2-free-mode) for the disputed Note origin and pooling behavior. [V2 traversal](xlua-runtime-contracts.md#pooled-note-search) uses bounded iteration and a nil sentinel.
 
 ## Runtime objects and callback scope
 

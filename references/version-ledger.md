@@ -1,6 +1,6 @@
 # Version and Changelog Ledger
 
-Use this ledger for post-6.2 compatibility. Official documentation establishes published API names; exact-target probes establish runtime behavior for their recorded scope. A changelog name alone establishes neither a signature nor behavior. Historical baseline checked July 18, 2026 (not a claim about the latest release): Windows/Steam `6.7.12` (announcement date appears as June 28 or June 29 by locale/time zone).
+Use the [Wiki baseline](community-api-supplement.md) for implementation. Use this ledger for post-6.2 compatibility and official provenance. Official documentation establishes published API names; exact-target probes establish runtime behavior for their recorded scope. A changelog name alone establishes neither a signature nor behavior. Historical baseline checked July 18, 2026 (not a claim about the latest release): Windows/Steam `6.7.12` (announcement date appears as June 28 or June 29 by locale/time zone).
 
 ## Skin/Composer changes
 
@@ -26,7 +26,7 @@ Checked 2026-12-28 against Mugzone/Documents commit `63cf43d`, dated 2026-02-27:
 - Basic documents `ReportCustomInfo()` returning a string for replay, `Game:CustomInfo()` for retrieval and `Game:PlayMeta(key)` for speed/mod/judge. FileHash returns MD5. ReadFile searches skin before chart. The precise chart-prefix rule and a missing-file return are not specified there.
 - Free documents optional `OnFinish()`. Defining it prevents automatic transition to results. Test the intended `Play:SetFinish()` path, guard repeated completion, and independently check quit/Retry/replay. Do not install an empty callback just to log completion in production.
 - Free runtime only, outside Composer: `Network:DoRequest(tag, url, method, data)` uses strings, case-insensitive GET/POST, empty method defaults to GET. Data accepts a JSON object string or query string. The optional global `OnResponse(tag, content)` gets the same tag and raw success text or JSON error text with code/message. Without the callback there is no response delivery to the script. A nil Network.OnResponse is consistent with a global callback. Test mocked success, malformed error and delayed delivery before any authorized live request.
-- The official Free note structure counts x from 1 and describes a centered Note root. The [Wiki](community-api-supplement.md#l2-free-mode) and its example differ on both points. Confirm [lane mapping](xlua-runtime-contracts.md#values-and-callbacks) separately from screen coordinates.
+- The official Free note structure counts x from 1 and describes a centered Note root. The [Wiki](community-api-supplement.md#l2-free-mode) and its example differ on both points. Default to Wiki behavior for both, checking [lane mapping](xlua-runtime-contracts.md#values-and-callbacks) separately from screen coordinates.
 - Free `Play:GetJudge()` uses 1–5 and 11–15 (Pro). Preserve the documented Easy through Hard labels. Do not derive this from PlayMeta judge or the hit-result enum.
 - Neither checked skin page documents FindNoteByTimeV2, editor .elua callbacks, OnVarChange or a WriteFileChart signature. Absence here does not establish runtime absence.
 

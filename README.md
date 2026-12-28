@@ -54,16 +54,18 @@ git clone https://github.com/Cjxlzjr/MalodyV_Skin_Engineering.git "$skill"
 
 ## 资料来源与适用范围
 
+**当前实现以[社区 Wiki v3](https://malody.top/wiki?page=skin-lua-mav) 为基准。** 据本项目维护者说明，这份手册依据源码整理。与历史官方文档冲突时，默认采用社区手册的行为。若目标版本的源码或实机结果显示不同，则以该版本为准。官方文档用于补缺和核对公开接口。资料来源和验证状态分别记录。
+
 | 来源 | 使用方法 |
 | --- | --- |
 | [Mugzone 官方文档](https://github.com/Mugzone/Documents/tree/63cf43dbd25ce8ea05e2e9df8a7b0128a70f51e0/Creator/Skin) | [版本核对记录](references/version-ledger.md#official-document-check)列出官方文档明确给出的接口，包括回放信息、Free Mode 网络请求和结算回调。 |
-| [玩家社区 Wiki v3](https://malody.top/wiki?page=skin-lua-mav) | 2026 年 12 月 28 日核对。[社区补充](references/community-api-supplement.md)按常规游玩、自由模式和 Composer 整理候选行为。 |
+| [玩家社区 Wiki v3](https://malody.top/wiki?page=skin-lua-mav) | 2026 年 12 月 28 日核对。[实现基准](references/community-api-supplement.md)覆盖常规游玩、自由模式和 Composer。 |
 | 目标工程和实机记录 | 记录版本、平台、模式和回调。源码能说明调用方式，实际效果需要在相应宿主中观察。 |
 
-例如，官方 Free 文档将 Note 根节点的坐标原点放在屏幕中心，社区手册写的是左下角。移植皮肤前应在关闭额外变换的情况下放置标记，确认目标版本的实际坐标。两份资料对 `note.x` 从 1 还是 0 开始也有分歧，建议用首轨和末轨的已知音符核对输入与判定事件。
+以 Free Mode 为例，未分组的 Note 根节点默认以屏幕左下角为原点。比较有效轨道输入时使用 `note.x + 1 == ev:HitX()`，4K 首末轨分别对应 0 → 1 和 3 → 4。历史官方文档则描述为屏幕中心和从 1 起算。移植已有皮肤时检查原有转换，避免重复偏移。
 
 - [编辑器视觉皮肤](references/editor-visual-skin.md)整理了 `.elua` 入口、拖轴回调、按拍分母着色和长条部件。此环境与谱面编辑器插件分开处理。
-- [xLua 运行时检查](references/xlua-runtime-contracts.md)说明如何核对轨道索引、集合长度和复用对象。`FindNoteByTimeV2` 的返回行为来自社区，采用前需验证当前宿主。
+- [xLua 运行时检查](references/xlua-runtime-contracts.md)说明如何核对轨道索引、集合长度和复用对象。`FindNoteByTimeV2` 按社区手册的复用数组规则处理，兼容旧版时检查接口可用性。
 
 ## 只读工具
 

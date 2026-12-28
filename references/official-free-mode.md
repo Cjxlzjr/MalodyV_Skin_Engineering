@@ -4,7 +4,7 @@
 
 > 来源：MalodyV 官方自由模式皮肤脚本文档。
 > 状态：历史基线，适合确认常用 API 的基本用法；版本差异和文档冲突必须以目标运行时的实际观测为准。
-另见[官方仓库版本核对](version-ledger.md#official-document-check)。下文保留历史摘录，新增接口与社区观察分开记录。
+实现时优先采用[社区手册基准](community-api-supplement.md)，目标版本已有直接证据时按该证据处理。另见[官方仓库版本核对](version-ledger.md#official-document-check)。下文保留历史摘录，新增接口与社区观察分开记录。
 
 ## 使用场景
 自MalodyV 6.0.0开始，皮肤系统开放自由模式：

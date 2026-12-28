@@ -13,15 +13,17 @@ description: Create, modify, debug, review or explain MalodyV skins (皮肤), Co
 
 ## Find the contract
 
+For Skin Lua implementation, start with [community Wiki v3](references/community-api-supplement.md), the maintainer-designated source-based baseline. Use its behavior when older official material disagrees. Follow contrary evidence from the exact target build and callback when available. Use official references for uncovered details, historical compatibility and questions about published contracts. Do not block implementation solely because a Wiki API is absent from the official tables.
+
 Read the relevant section on demand. Use the [version ledger](references/version-ledger.md) for version-sensitive claims. Treat examples and historical observations as scoped to their recorded target. Load project conventions only when the task or inspected project identifies that project.
 
 | Task | Reference and purpose |
 |---|---|
 | Editor visuals, OnEditorNote or OnEditorSeek | [Editor visuals](references/editor-visual-skin.md). Separate from Editor Lua plugins and gameplay. |
-| Community API claims, Composer labels, L1/L2 differences | [Wiki supplement](references/community-api-supplement.md) and [official cross-check](references/version-ledger.md#official-document-check) |
+| Community implementation baseline, Composer labels, L1/L2 differences | [Wiki baseline](references/community-api-supplement.md) and [official cross-check](references/version-ledger.md#official-document-check) |
 | xLua bindings, FindNoteByTimeV2, pooled objects or lane bases | [Runtime checks](references/xlua-runtime-contracts.md) |
-| Basic callbacks or Module/Game API | [Historical basic API](references/official-basic.md); [version ledger](references/version-ledger.md) for version-sensitive capabilities |
-| Free Mode notes, custom judgement or callbacks | [Free runtime supplement](references/free-mode-runtime.md), then the needed table in [historical Free API](references/official-free-mode.md) |
+| Basic callbacks or Module/Game API | [L1 defaults](references/community-api-supplement.md#l1-gameplay), [historical basic API](references/official-basic.md); [version ledger](references/version-ledger.md) for version-sensitive capabilities |
+| Free Mode notes, custom judgement or callbacks | [L2 defaults](references/community-api-supplement.md#l2-free-mode), [Free runtime supplement](references/free-mode-runtime.md), then the needed table in [historical Free API](references/official-free-mode.md) |
 | Composer layout, serialized fields, conditions, triggers | [Composer components](references/composer-components.md), [wire fields](references/composer-components.md#top-level-protobuf-fields), [Scenes](references/composer-components.md#applicability-conditions-scenes), [Triggers](references/composer-components.md#triggers-priority-and-unresolved-enums), [animation](references/composer-components.md#animationlua-ownership-and-retry); keep ordinary UI lookup, Note templates, Scenes and Triggers distinct |
 | New skin or new Composer module conventions | [ASM creation](references/asm-creation.md); explicit user/project conventions override generator defaults |
 | Legacy UIS/4.3.7 port | [Migration guide](references/legacy-uis-migration.md); linked BeatTube case is optional, target-specific evidence |
@@ -49,6 +51,6 @@ Read the relevant section on demand. Use the [version ledger](references/version
 
 Select [checks by change](references/validation.md#scope-selection). Use [read-only tools](references/tools.md) when useful for Lua parsing, require tracing, ASM fields, ordered event comparison or deployment hashes. Treat evals/ as isolated test data, never as a skin template.
 
-For consequential claims distinguish source (`official`, `community`, `source`, `editor`, `host`, `inferred`, `unknown`) from verification (`static`, `deterministic`, `simulated`, `host-verified`, `unverified`). Scope runtime evidence to version, platform, mode and callback. Keep community claims separate from official signatures. Where they disagree, report both scopes and test the disputed behavior before relying on it. Historical host observations do not verify a new target.
+For consequential claims distinguish source (`official`, `community`, `source`, `editor`, `host`, `inferred`, `unknown`) from verification (`static`, `deterministic`, `simulated`, `host-verified`, `unverified`). Scope runtime evidence to version, platform, mode and callback. Keep community claims separate from official signatures. For material conflicts state which behavior you implemented and how to check it. A source-based guide remains `community` evidence until independently verified. Historical host observations do not verify a new target.
 
 Report the result, changed files, actual checks and material gaps concisely. If host verification remains, give the fixture, action, expected visible result and logs on the intended target. Mock results cannot establish host FPS or acceptance. Include hashes and rollback scope for deployment.
